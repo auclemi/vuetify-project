@@ -1,0 +1,86 @@
+{
+  "badge": "Badge",
+  "close": "Close",
+
+  "dataIterator": {
+    "noResultsText": "No matching records found",
+    "loadingText": "Loading items..."
+  },
+
+  "dataTable": {
+    "itemsPerPageText": "Rows per page:",
+    "ariaLabel": {
+      "sortDescending": "Sorted descending.",
+      "sortAscending": "Sorted ascending.",
+      "sortNone": "Not sorted.",
+      "activateNone": "Activate to remove sorting.",
+      "activateDescending": "Activate to sort descending.",
+      "activateAscending": "Activate to sort ascending."
+    }
+  },
+
+  "dataFooter": {
+    "itemsPerPageText": "Items per page:",
+    "itemsPerPageAll": "All",
+    "nextPage": "Next page",
+    "prevPage": "Previous page",
+    "firstPage": "First page",
+    "lastPage": "Last page"
+  },
+
+  "datePicker": {
+    "itemsSelected": "{0} selected",
+    "nextMonth": "Next month",
+    "prevMonth": "Previous month",
+    "nextYear": "Next year",
+    "prevYear": "Previous year",
+    "today": "Today",
+    "cancel": "Cancel",
+    "ok": "OK",
+    "range": "Range",
+    "title": "Select a date",
+    "header": "Select a date",
+    "input": "Select a date",
+    "ariaLabel": {
+      "previousMonth": "Previous month",
+      "nextMonth": "Next month",
+      "previousYear": "Previous year",
+      "nextYear": "Next year",
+      "selectMonth": "Select month",
+      "selectYear": "Select year",
+      "selectDate": "Select date",
+      "currentDate": "Current date"
+    }
+  },
+
+  "fileInput": {
+    "counter": "{0} file(s)",
+    "counterSize": "{0} file(s) ({1} in total)"
+  },
+
+  "timePicker": {
+    "am": "AM",
+    "pm": "PM"
+  },
+
+  "pagination": {
+    "ariaLabel": {
+      "wrapper": "Pagination",
+      "next": "Next page",
+      "previous": "Previous page",
+      "page": "Go to page {0}",
+      "currentPage": "Current page {0}"
+    }
+  },
+
+  "stepper": {
+    "next": "Next",
+    "prev": "Previous"
+  },
+
+  "rating": {
+    "ariaLabel": {
+      "item": "Rating {0} of {1}"
+    }
+  }
+}

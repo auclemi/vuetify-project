@@ -1,59 +1,47 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
 import { defineNuxtConfig } from 'nuxt/config'
+import vuetify from 'vite-plugin-vuetify'
 
 export default defineNuxtConfig({
-  srcDir: 'client/',
-  serverDir: 'server/',
   compatibilityDate: '2026-06-12',
   devtools: { enabled: true },
-
-  // ssr: false,
+app: {
+    head: {
+      title: "That's Me – Web Services"
+    }
+  },
   modules: [
     '@nuxt/fonts',
-    ['vuetify-nuxt-module', {
-      moduleOptions: {
-        styles: { configFile: 'assets/styles/settings.scss' },
-
-        ssrClientHints: {
-          reloadOnFirstRequest: false,
-          viewportSize: true,
-          prefersColorScheme: true,
-          prefersReducedMotion: true,
-
-          prefersColorSchemeOptions: {
-            useBrowserThemeOnly: false,
-          },
-        },
-      },
-      vuetifyOptions: {
-        theme: {
-          // default 'system' requires `ssr: false` to avoid hydration warnings
-          defaultTheme: 'dark',
-
-          themes: {
-            light: {},
-            dark: {},
-          },
-        },
-      },
-    }],
-    ['@nuxt/eslint', {
-      config: {
-        import: {
-          package: 'eslint-plugin-import-lite',
-        },
-      },
-    }],
     '@nuxtjs/i18n',
   ],
 
-  // @ts-ignore: 'i18n' is added by @nuxtjs/i18n module
+  css: [
+    'vuetify/styles',
+  ],
+
+  build: {
+    transpile: ['vuetify'],
+  },
+
+  vite: {
+    plugins: [
+      vuetify({
+        autoImport: true,
+      })
+    ],
+    define: {
+      'process.env.DEBUG': false,
+    }
+  },
+
   i18n: {
     strategy: 'prefix_except_default',
+    langDir: 'locales/',
     locales: [
-      { code: 'en', name: 'English', file: 'en.json' },
-      { code: 'fr', name: 'Français', file: 'fr.json' }
+      { code: 'fr', name: 'Français', file: 'fr.json' },
+      { code: 'en', name: 'English', file: 'en.json' }
     ],
-    defaultLocale: 'fr'
+    defaultLocale: 'fr',
+    missingWarn: (key) => !key.startsWith('$vuetify'),
+    fallbackWarn: (key) => !key.startsWith('$vuetify'),
   }
 })

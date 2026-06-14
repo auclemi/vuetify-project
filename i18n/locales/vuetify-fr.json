@@ -1,0 +1,65 @@
+{
+  "badge": "Badge",
+  "close": "Fermer",
+
+  "datePicker": {
+    "itemsSelected": "{0} sélectionné(s)",
+    "nextMonth": "Mois suivant",
+    "prevMonth": "Mois précédent",
+    "nextYear": "Année suivante",
+    "prevYear": "Année précédente",
+    "today": "Aujourd’hui",
+    "cancel": "Annuler",
+    "ok": "OK",
+    "range": "Plage",
+    "title": "Sélectionner une date",
+    "header": "Sélectionner une date",
+    "input": "Sélectionner une date",
+    "ariaLabel": {
+      "previousMonth": "Mois précédent",
+      "nextMonth": "Mois suivant",
+      "previousYear": "Année précédente",
+      "nextYear": "Année suivante",
+      "selectMonth": "Sélectionner un mois",
+      "selectYear": "Sélectionner une année",
+      "selectDate": "Sélectionner une date",
+      "currentDate": "Date actuelle"
+    }
+  },
+
+  "fileInput": {
+    "counter": "{0} fichier(s)",
+    "counterSize": "{0} fichier(s) ({1} au total)"
+  },
+
+  "timePicker": {
+    "am": "AM",
+    "pm": "PM"
+  },
+
+  "pagination": {
+    "ariaLabel": {
+      "wrapper": "Pagination",
+      "next": "Page suivante",
+      "previous": "Page précédente",
+      "page": "Aller à la page {0}",
+      "currentPage": "Page actuelle {0}"
+    }
+  },
+
+  "stepper": {
+    "next": "Suivant",
+    "prev": "Précédent"
+  },
+
+  "rating": {
+    "ariaLabel": {
+      "item": "Évaluation {0} sur {1}"
+    }
+  },
+  "input": {
+    "clear": "Effacer",
+    "prependAction": "Action préfixée",
+    "appendAction": "Action suffixée"
+  }
+}
