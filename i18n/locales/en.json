@@ -1,4 +1,11 @@
 {
-  "welcome": "Welcome",
-  "skata": "Shit"
+  "common.welcome": "Welcom",
+  "common.skata": "Shit",
+  "contact.title": "Contact",
+  "email": "Email",
+  "message": "Message",
+  "contact": "Contact",
+  "contact-form.name": "Name",
+  "contact-form.email": "Email",
+  "contact-form.message": "Message"
 }

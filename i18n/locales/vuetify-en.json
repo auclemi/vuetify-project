@@ -82,5 +82,10 @@
     "ariaLabel": {
       "item": "Rating {0} of {1}"
     }
+  },
+    "input": {
+    "clear": "Clear",
+    "prependAction": "Prepend action",
+    "appendAction": "Append action"
   }
 }

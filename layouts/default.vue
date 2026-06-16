@@ -1,9 +1,15 @@
 <template>
+
   <v-app>
     <Header />
-    <v-main>
-      <NuxtPage />
-    </v-main>
+    <v-container>
+      <v-row>
+        <v-main>
+          <NuxtPage />
+        </v-main>
+      </v-row>
+    </v-container>
+    <Footer />
   </v-app>
-  <footer />
+
 </template>

@@ -1,0 +1,69 @@
+{
+  "id": "contact-form",
+  "sections": [
+    {
+      "title": "form-name",
+      "fields": [
+        {
+          "type": "text",
+          "name": "name",
+          "label": "contact-form.name",
+          "rules": "required|min:3",
+          "columns": {"default": 12},
+          "size": "medium",
+          "props": {
+            "counter": 50,
+            "placeholder": "Votre Prénom et Nom",
+            "maxlength": 50,
+            "clearable": true
+          }
+        },
+        {
+          "type": "email",
+          "name": "email",
+          "label": "contact-form.email",
+          "rules": "required|email|min:3",
+           "size": "medium",
+          "columns": {"default": 12},
+          "props": {
+            "counter": 50,
+            "maxlength": 50,
+            "clearable": true
+            
+          }
+        },
+        {
+          "type": "textarea",
+          "name": "message",
+          "label": "contact-form.message",
+          "rules": "required|min:5",
+           "size": "large",
+          "columns": {
+            "default": 12
+          },
+          "props": {
+            "counter": 200,
+            "maxlength": 200,
+            "clearable": true
+            
+          }
+        },
+        {
+          "type": "text",
+          "name": "skata",
+          "label": "Skata",
+          "rules": "min:3",
+          "size": "small",
+          "columns": {
+            "default": 12
+          },
+          "props": {
+            "counter": 50,
+            "maxlength": 50
+          }
+        }
+      ]
+    }
+  ],
+  "conditions": []
+}
