@@ -4,7 +4,7 @@ import vuetify from 'vite-plugin-vuetify'
 export default defineNuxtConfig({
   compatibilityDate: '2026-06-12',
   devtools: { enabled: true },
-app: {
+  app: {
     head: {
       title: "That's Me – Web Services"
     }
@@ -16,6 +16,7 @@ app: {
 
   css: [
     'vuetify/styles',
+    './styles/vuetify-custom.scss',
   ],
 
   build: {
@@ -41,7 +42,12 @@ app: {
       { code: 'en', name: 'English', file: 'en.json' }
     ],
     defaultLocale: 'fr',
-    missingWarn: (key) => !key.startsWith('$vuetify'),
-    fallbackWarn: (key) => !key.startsWith('$vuetify'),
+    // missingWarn: (key: any) => {
+    //   return false
+    // },
+
+    // fallbackWarn: (key: any) => {
+    //   return false
+    // }
   }
 })

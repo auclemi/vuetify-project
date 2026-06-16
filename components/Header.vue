@@ -9,6 +9,7 @@ function toggleTheme() {
 }
 const menu = [
   { label: 'Accueil', to: '/' },
+  { label: 'Contact Form', to: '/contact-form' },
   { label: 'Show case', to: '/showcase' },
   { label: 'Skata', to: '/skata' }
   
@@ -35,6 +36,7 @@ const menu = [
     </div>
     <v-btn icon="mdi-theme-light-dark" @click="toggleTheme" />
   </v-app-bar>
+  
 </template>
 
 

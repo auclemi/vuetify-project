@@ -3,7 +3,7 @@ const { locales, setLocale } = useI18n()
 </script>
 <template>
   
-  <h1>{{ $t('skata') }}</h1>
+  <h1>{{ $t('common.skata') }}</h1>
   
 </template>
 

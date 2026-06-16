@@ -1,5 +1,12 @@
 {
-  "welcome": "Bienvenue",
-  "skata": "Merde",
-  "skatoules": "Merdes"
+  "common.welcome": "Bienvenue",
+  "common.skata": "Merde",
+    
+  "email": "Email",
+  "message": "Message",
+  "contact.title": "Contact",
+  "contact": "Contact",
+  "contact-form.name": "Nom du contact",
+  "contact-form.email": "Email",
+  "contact-form.message": "Message"
 }

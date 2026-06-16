@@ -4,6 +4,6 @@ const localePath = useLocalePath()
 </script>
 
 <template>
-  <h1>{{ $t('welcome') }}</h1>
+  <h1>{{ $t('common.welcome') }}</h1>
 </template>
 
