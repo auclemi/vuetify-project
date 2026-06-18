@@ -6,6 +6,7 @@ export default defineEventHandler(async (event) => {
 
   const { name } = event.context.params
   const filePath = join(process.cwd(), 'server/data/forms', `${name}.json`)
+  
   const content = await readFile(filePath, 'utf-8')
   // console.log('content:', content)
   return JSON.parse(content)

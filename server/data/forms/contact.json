@@ -9,12 +9,12 @@
           "name": "name",
           "label": "contact-form.name",
           "rules": "required|min:3",
-          "columns": {"default": 12},
-          "size": "medium",
+          "columns": {"default": 12, "md": 6},
+          "size": "small",
           "props": {
             "counter": 50,
             "placeholder": "Votre Prénom et Nom",
-            "maxlength": 50,
+            "maxlength": 100,
             "clearable": true
           }
         },

@@ -9,10 +9,9 @@ function toggleTheme() {
 }
 const menu = [
   { label: 'Accueil', to: '/' },
+  { label: 'Form démo', to: '/form-demo' },
   { label: 'Contact Form', to: '/contact-form' },
-  { label: 'Show case', to: '/showcase' },
-  { label: 'Skata', to: '/skata' }
-  
+  { label: 'Show case', to: '/showcase' }
 ]
 </script>
 <template>
