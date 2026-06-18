@@ -1,0 +1,130 @@
+{
+  "title": "Formulaire de contact avancé",
+  "sections": [
+    {
+      "id": "identity",
+      "label": "Identité",
+      "columns": 2,
+      "fields": [
+        {
+          "name": "firstname",
+          "type": "text",
+          "label": "Prénom",
+          "rules": "required|min:3",
+          "columns": {"default": 12, "md": 6},
+          "props": {
+            "counter": 50,
+            "placeholder": "Votre Prénom et Nom",
+            "maxlength": 50,
+            "clearable": true
+          }
+          
+        },
+        {
+          "name": "lastname",
+          "type": "text",
+          "label": "Nom",
+          "props": { "required": true, "clearable": true },
+          "rules": "required|min:3",
+        "columns": {"default": 12, "md": 6}
+        },
+        {
+          "name": "email",
+          "type": "email",
+          "label": "Email",
+          "columns": {"default": 12, "md": 6},
+          "rules": "required|email|min:3",
+          "props": { "clearable": true }
+        },
+        {
+          "name": "phone",
+          "type": "text",
+          "label": "Téléphone",
+          "columns": {"default": 12, "md": 6},
+          "props": { "mask": "+33 ## ## ## ##" }
+        }
+      ]
+    },
+
+    {
+      "id": "preferences",
+      "label": "Préférences",
+      "columns": {"default": 12},
+      "size": "small",
+      "fields": [
+        {
+          "name": "contactMethod",
+          "type": "radio",
+          "label": "Méthode de contact préférée",
+          "options": [
+            { "label": "Email", "value": "email" },
+            { "label": "Téléphone", "value": "phone" }
+          ]
+          
+        },
+        {
+          "name": "contactTime",
+          "type": "select",
+          "label": "Créneau préféré",
+          "size": "medium",
+          "options": [
+            { "label": "Matin", "value": "morning" },
+            { "label": "Après-midi", "value": "afternoon" },
+            { "label": "Soir", "value": "evening" }
+          ],
+          "condition": { "field": "contactMethod", "equals": "phone" }
+        }
+      ]
+    },
+
+    {
+      "id": "message",
+      "label": "Message",
+      "columns": {"default": 12},
+      "fields": [
+        {
+          "name": "subject",
+          "type": "text",
+          "label": "Sujet"
+          
+        },
+        {
+          "name": "message",
+          "type": "textarea",
+          "label": "Message",
+          "props": { "rows": 5 }
+        }
+      ]
+    },
+
+    {
+      "id": "date",
+      "label": "Disponibilités",
+      "columns": {"default": 12},
+      "size" : "small",
+      "fields": [
+        {
+          "name": "availability",
+          "type": "date",
+          "label": "Plage de disponibilité",
+          "props": { "range": true }
+        }
+      ]
+    },
+
+    {
+      "id": "attachments",
+      "label": "Pièces jointes",
+      "columns": {"default": 12},
+      "fields": [
+        {
+          "name": "files",
+          "type": "file",
+          "label": "Fichiers",
+          "props": { "multiple": true }
+        }
+      ]
+    }
+
+  ]
+}
