@@ -1,5 +1,7 @@
 {
   "title": "Formulaire de contact avancé",
+  "submitLabel": "Soumets moi",
+  "resetLabel": "Annule moi",
   "sections": [
     {
       "id": "identity",
@@ -102,12 +104,13 @@
       "label": "Disponibilités",
       "columns": {"default": 12},
       "size" : "small",
+      "rules": "required|min:3",
       "fields": [
         {
           "name": "availability",
           "type": "date",
-          "label": "Plage de disponibilité",
-          "props": { "range": true }
+          "label": "Date de disponibilité"
+          
         }
       ]
     },

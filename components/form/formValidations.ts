@@ -15,27 +15,17 @@ function applyRulesToYup(schema: any, rules: any) {
   for (const rule of ruleList) {
     if (rule === 'required') {
       schema = schema.required('Ce champ est obligatoire')
-    }
-
-    else if (rule.startsWith('min:')) {
+    } else if (rule.startsWith('min:')) {
       const value = parseInt(rule.split(':')[1], 10)
       schema = schema.min(value, `Minimum ${value} caractères`)
-    }
-
-    else if (rule.startsWith('max:')) {
+    } else if (rule.startsWith('max:')) {
       const value = parseInt(rule.split(':')[1], 10)
       schema = schema.max(value, `Maximum ${value} caractères`)
-    }
-
-    else if (rule === 'email') {
+    } else if (rule === 'email') {
       schema = schema.email('Adresse email invalide')
-    }
-
-    else if (rule === 'url') {
+    } else if (rule === 'url') {
       schema = schema.url('URL invalide')
-    }
-
-    else if (rule.startsWith('matches:')) {
+    } else if (rule.startsWith('matches:')) {
       const pattern = rule.replace('matches:', '')
       const regex = new RegExp(pattern)
       schema = schema.matches(regex, 'Format invalide')
@@ -44,7 +34,6 @@ function applyRulesToYup(schema: any, rules: any) {
 
   return schema
 }
-
 
 /**
  * Construit un schéma Yup complet à partir du schéma JSON
@@ -68,6 +57,30 @@ export function buildYupSchema(schemaJson: any) {
 
         case 'file':
           fieldSchema = yup.mixed()
+          break
+        case 'date':
+          fieldSchema = yup
+            .mixed()
+            .nullable()
+            .test('invalid-date', 'Date invalide', (value, ctx) => {
+              // value = null → soit champ vide, soit date invalide
+              // ctx.originalValue = ce que Vuetify a reçu AVANT parsing
+
+              const raw = ctx.originalValue
+
+              // Si l'utilisateur n'a rien tapé → OK
+              if (raw === '' || raw === null || raw === undefined) {
+                return true
+              }
+
+              // Si Vuetify renvoie null mais l'utilisateur a tapé quelque chose → date invalide
+              if (value === null && typeof raw === 'string' && raw.trim() !== '') {
+                return false
+              }
+
+              // Si value est un vrai Date → OK
+              return value instanceof Date && !isNaN(value.getTime())
+            })
           break
 
         default:
