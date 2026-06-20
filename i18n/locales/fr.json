@@ -10,5 +10,12 @@
   "contact-form.email": "Email",
   "contact-form.message": "Message",
   "form.submit": "Submit",
-  "form.reset": "Annuler"
-}
+  "form.reset": "Annuler",
+  "form.error.required": "Ce champ est obligatoire",
+  "form.error.min-chars": "Minimum {0} caractères",
+  "form.error.max-chars": "Maximum {0} caractères",
+  "form.error.email-wrong": "Adresse email invalide",
+  "form.error.url-wrong": "URL invalide",
+  "form.error.date-wrong": "Date invalide"
+  }
+  

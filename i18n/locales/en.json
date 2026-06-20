@@ -7,5 +7,7 @@
   "contact": "Contact",
   "contact-form.name": "Name",
   "contact-form.email": "Email",
-  "contact-form.message": "Message"
+  "contact-form.message": "Message",
+  "form.error.required": "This field is mandatory",
+  "form.error.min-char": "Minimum {0} characters"
 }
