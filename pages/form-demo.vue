@@ -29,7 +29,7 @@ const formData = ref<any>({})
   email: 'michel@example.com',
   contactTime: 'afternoon',
   contactMethod: 'email',
-  // availability: '2026-06-23T22:00:00.000Z'
+  // availability: '2026-06-23'
 }
 const formValues = ref(null)
 onMounted(async () => {
@@ -53,7 +53,7 @@ function onReset() {
 }
 
 function onFieldEvent({ type, name, value }) {
-  console.log('[FIELD EVENT]', type, name, value)
+  // console.log('[FIELD EVENT]', type, name, value)
 }
 
 

@@ -12,7 +12,7 @@
           "name": "firstname",
           "type": "text",
           "label": "Prénom",
-          "rules": "required|min:3",
+          "rules": "required|min:3|max:5",
           "columns": {"default": 12, "md": 6},
           "props": {
             "counter": 50,
@@ -35,7 +35,7 @@
           "type": "email",
           "label": "Email",
           "columns": {"default": 12, "md": 6},
-          "rules": "required|email|min:3",
+          "rules": "required|email",
           "props": { "clearable": true }
         },
         {
@@ -104,12 +104,13 @@
       "label": "Disponibilités",
       "columns": {"default": 12},
       "size" : "small",
-      "rules": "required|min:3",
       "fields": [
         {
           "name": "availability",
           "type": "date",
-          "label": "Date de disponibilité"
+          "label": "Date de disponibilité",
+         
+          "props": { "clearable": true }
           
         }
       ]

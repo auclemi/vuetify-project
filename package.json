@@ -27,8 +27,10 @@
     "@intellectronica/ruler": "^0.3.37",
     "@nuxt/eslint": "^1.15.2",
     "@nuxt/fonts": "^0.14.0",
+    "@types/prettier": "^2.7.3",
     "eslint": "^9.39.4",
     "eslint-config-vuetify": "^4.3.4",
+    "prettier": "^3.8.4",
     "sass": "^1.98.0"
   }
 }

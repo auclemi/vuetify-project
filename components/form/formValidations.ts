@@ -1,34 +1,50 @@
 import * as yup from 'yup'
+import type { FormSchema } from '@/types/form-schema'
 
+type YupStringSchema = yup.StringSchema<string | null | undefined>
 /**
- * Applique les règles déclarées dans le JSON
- * Exemple : "required|min:3|max:10"
+ * Applies JSON‑declared validation rules to a Yup string schema.
+ *
+ * @param schema - The base Yup string schema to extend
+ * @param rules - A pipe‑separated rule string (e.g. "required|min:3|max:10")
+ * @param t - Translation function for error messages
+ * @returns A new Yup schema with the applied rules
  */
-function applyRulesToYup(schema: any, rules: any) {
-  // Sécurisation : si rules n'est pas une string → on ignore
-  if (!rules || typeof rules !== 'string') {
-    return schema
-  }
+
+function applyRulesToYup(schema: YupStringSchema,
+  rules: string | undefined,
+  t: any) {
+  if (!rules || typeof rules !== 'string') return schema
 
   const ruleList = rules.split('|')
 
   for (const rule of ruleList) {
     if (rule === 'required') {
-      schema = schema.required('Ce champ est obligatoire')
-    } else if (rule.startsWith('min:')) {
-      const value = parseInt(rule.split(':')[1], 10)
-      schema = schema.min(value, `Minimum ${value} caractères`)
-    } else if (rule.startsWith('max:')) {
-      const value = parseInt(rule.split(':')[1], 10)
-      schema = schema.max(value, `Maximum ${value} caractères`)
-    } else if (rule === 'email') {
-      schema = schema.email('Adresse email invalide')
-    } else if (rule === 'url') {
-      schema = schema.url('URL invalide')
-    } else if (rule.startsWith('matches:')) {
-      const pattern = rule.replace('matches:', '')
-      const regex = new RegExp(pattern)
-      schema = schema.matches(regex, 'Format invalide')
+      schema = schema.required(t('form.error.required'))
+      continue
+    }
+
+    if (rule.startsWith('min:')) {
+      const value = Number(rule.split(':')[1])
+      schema = schema.min(value, t('form.error.min', { value }))
+      continue
+    }
+
+    if (rule.startsWith('max:')) {
+      const value = Number(rule.split(':')[1])
+      schema = schema.max(value, t('form.error.max', { value }))
+      continue
+    }
+
+    if (rule === 'email') {
+      schema = schema.email(t('form.error.email'))
+      continue
+    }
+
+    if (rule.startsWith('regex:')) {
+      const pattern = rule.slice(6)
+      schema = schema.matches(new RegExp(pattern), t('form.error.regex'))
+      continue
     }
   }
 
@@ -38,58 +54,52 @@ function applyRulesToYup(schema: any, rules: any) {
 /**
  * Construit un schéma Yup complet à partir du schéma JSON
  */
-export function buildYupSchema(schemaJson: any) {
+export function buildYupSchema(schemaJson: FormSchema, t: any): YupStringSchema {
   const shape: Record<string, any> = {}
 
-  schemaJson.sections.forEach((section: any) => {
-    section.fields.forEach((field: any) => {
-      let fieldSchema: any
+  schemaJson.sections.forEach(section => {
+    section.fields.forEach(field => {
+      let fieldSchema: any = yup.string().nullable()
 
-      // Type de base
+      // 1) TYPE DE BASE
       switch (field.type) {
-        case 'text':
-        case 'email':
-        case 'textarea':
-        case 'select':
-        case 'radio':
-          fieldSchema = yup.string()
-          break
-
-        case 'file':
-          fieldSchema = yup.mixed()
-          break
         case 'date':
-          fieldSchema = yup
-            .mixed()
-            .nullable()
-            .test('invalid-date', 'Date invalide', (value, ctx) => {
-              // value = null → soit champ vide, soit date invalide
-              // ctx.originalValue = ce que Vuetify a reçu AVANT parsing
-
-              const raw = ctx.originalValue
-
-              // Si l'utilisateur n'a rien tapé → OK
-              if (raw === '' || raw === null || raw === undefined) {
-                return true
-              }
-
-              // Si Vuetify renvoie null mais l'utilisateur a tapé quelque chose → date invalide
-              if (value === null && typeof raw === 'string' && raw.trim() !== '') {
-                return false
-              }
-
-              // Si value est un vrai Date → OK
-              return value instanceof Date && !isNaN(value.getTime())
-            })
+          fieldSchema = yup.string().nullable()
           break
 
         default:
-          fieldSchema = yup.mixed()
+          fieldSchema = yup.string().nullable()
       }
 
-      // Application des règles
-      fieldSchema = applyRulesToYup(fieldSchema, field.rules)
+      // 2) APPLICATION DES RÈGLES
+      const rules = Array.isArray(field.rules) ? field.rules.filter((rule): rule is string => typeof rule === 'string').join('|') || undefined : field.rules
+      fieldSchema = applyRulesToYup(fieldSchema, rules, t)
 
+      // 3) LOGIQUE SPÉCIFIQUE AUX DATES
+      if (field.type === 'date') {
+        fieldSchema = fieldSchema
+          .default('')
+          .transform(value => {
+            if (value instanceof Date) {
+              const y = value.getFullYear()
+              const m = String(value.getMonth() + 1).padStart(2, '0')
+              const d = String(value.getDate()).padStart(2, '0')
+              return `${y}-${m}-${d}`
+            }
+            if (value === undefined) return ''
+            if (value === '') return null
+            return value
+          })
+          .test('valid-date', t('form.error.date-wrong'), value => {
+            if (!value) return true
+            if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false
+            const [y, m, d] = value.split('-').map(Number) as [number, number, number]
+            const date = new Date(y, m - 1, d)
+            return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d
+          })
+      }
+
+      // 4) AJOUT AU SHAPE
       shape[field.name] = fieldSchema
     })
   })
