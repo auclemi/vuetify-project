@@ -1,6 +1,7 @@
 {
   "common.welcome": "Bienvenue",
   "common.skata": "Merde",
+  "common.clickToEdit": "Cliquez pour éditer",
     
   "email": "Email",
   "message": "Message",
@@ -16,6 +17,7 @@
   "form.error.max-chars": "Maximum {0} caractères",
   "form.error.email-wrong": "Adresse email invalide",
   "form.error.url-wrong": "URL invalide",
-  "form.error.date-wrong": "Date invalide"
+  "form.error.date-wrong": "Date invalide",
+  "form.error.has-errors": "Le formulaire contient des erreurs"
   }
   

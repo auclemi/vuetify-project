@@ -26,13 +26,13 @@ function applyRulesToYup(schema: YupStringSchema,
 
     if (rule.startsWith('min:')) {
       const value = Number(rule.split(':')[1])
-      schema = schema.min(value, t('form.error.min', { value }))
+      schema = schema.min(value, t('form.error.min-chars', [ value]))
       continue
     }
 
     if (rule.startsWith('max:')) {
       const value = Number(rule.split(':')[1])
-      schema = schema.max(value, t('form.error.max', { value }))
+      schema = schema.max(value, t('form.error.max-chars', [ value ]))
       continue
     }
 

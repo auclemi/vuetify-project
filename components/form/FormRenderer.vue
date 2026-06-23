@@ -2,8 +2,8 @@
   <v-container>
     <Form
       :validation-schema="validationSchema"
-      @submit="onSubmit"
-      v-slot="{ values, resetForm }"
+      @submit="onSubmitHandler"
+      v-slot="{ errors, values, submitCount, resetForm }"
       :initial-values="props.initialValues"
     >
       <SyncValues
@@ -11,7 +11,6 @@
         :last-updated="lastUpdated"
         @update="emit('update:modelValue', $event)"
       />
-
       <div
         v-for="section in schema.sections"
         :key="section.id"
@@ -30,6 +29,7 @@
             >
               <!-- TEXT / EMAIL -->
               <v-text-field
+                :id="`field-${field.name}`"
                 v-if="field.type === 'text' || field.type === 'email'"
                 :label="field.label"
                 :model-value="f.value"
@@ -41,6 +41,7 @@
 
               <!-- TEXTAREA -->
               <v-textarea
+                :id="`field-${field.name}`"
                 v-else-if="field.type === 'textarea'"
                 :label="field.label"
                 :model-value="f.value"
@@ -53,6 +54,7 @@
               <!-- SELECT -->
               <v-select
                 v-else-if="field.type === 'select'"
+                :id="`field-${field.name}`"
                 :label="field.label"
                 :items="field.options"
                 item-title="label"
@@ -66,6 +68,7 @@
               <!-- RADIO -->
               <v-radio-group
                 v-else-if="field.type === 'radio'"
+                :id="`field-${field.name}`"
                 :label="field.label"
                 :model-value="f.value"
                 @update:model-value="value => onFieldInput(field.name, value, f)"
@@ -74,6 +77,7 @@
               >
                 <v-radio
                   v-for="opt in field.options"
+                  :id="`field-${field.name}`"
                   :key="opt.value"
                   :label="opt.label"
                   :value="opt.value"
@@ -83,6 +87,7 @@
               <!-- FILE -->
               <v-file-input
                 v-else-if="field.type === 'file'"
+                :id="`field-${field.name}`"
                 :label="field.label"
                 :model-value="f.value"
                 @update:model-value="value => onFieldInput(field.name, value, f)"
@@ -144,11 +149,42 @@
         </v-row>
       </div>
 
+      <!-- Error panel (global) -->
+      <v-alert
+        :key="alertKey"
+        v-if="showGlobalErrors && Object.keys(errors).length"
+        type="error"
+        variant="tonal"
+        border="start"
+        class="mb-4"
+      >
+        <p class="mb-2">{{$t('form.error.has-errors')}} :</p>
+
+        <ul>
+          <li v-for="[name, message] in Object.entries(errors)">
+            <a
+              tabindex="0"
+              href="javascript:void(0)"
+              class="text-error"
+              @click="focusField(name)"
+              @keydown.enter="focusField(name)"
+              :aria-label="`${getLabelName(name)} ${t('common.clickToEdit')}`"
+
+            >
+              <!-- {{ getLabelName(name) }} : {{ message }} -->
+              {{ getLabelName(name) }}
+              <v-icon size="large">mdi-pencil-box</v-icon>
+            </a>
+          </li>
+        </ul>
+      </v-alert>
+
+      <!-- SUBMIT RESET buttons -->
       <v-row class="align-center justify-center py-3">
         <v-btn
           type="submit"
+          @click="resetAlert"
           v-if="submitLabel"
-          color="primary"
         >
           {{ submitLabel }}
         </v-btn>
@@ -165,12 +201,12 @@
 
 <script setup>
   import { Form, Field } from 'vee-validate'
-  import { computed, defineComponent, ref, reactive, watch, onMounted } from 'vue'
+  import { computed, defineComponent, ref, reactive, watch, onMounted, nextTick } from 'vue'
   import { buildYupSchema } from './formValidations'
   import { useI18n } from 'vue-i18n'
 
   const { t } = useI18n()
-
+  const alertKey = ref(0)
   const props = defineProps({
     schema: Object,
     modelValue: Object,
@@ -180,7 +216,8 @@
     },
   })
 
-  const emit = defineEmits(['update:modelValue', 'submit', 'reset', 'field-event'])
+  
+  const emit = defineEmits(['update:modelValue', 'form-submit', 'reset', 'field-event'])
 
   const lastUpdated = ref({ field: null, value: null })
 
@@ -195,14 +232,71 @@
   })
 
   const validationSchema = computed(() => buildYupSchema(props.schema, t))
+  const showGlobalErrors = ref(false)
 
-  function onSubmit(values) {
-    emit('submit', values)
+  onMounted(async () => {
+    /* ---------------- INIT DATE DISPLAY ---------------- */
+    for (const section of props.schema.sections) {
+      for (const field of section.fields) {
+        if (field.type === 'date') {
+          const initial = props.initialValues[field.name]
+          if (initial) {
+            displayDates[field.name] = fromISO(initial)
+          }
+        }
+      }
+    }
+    /*---------------- FOCUS FIRST FIELD -------------------*/
+    // We use nextTick() twice because Vue batches DOM updates in microtasks,
+    // and Vuetify also performs internal rendering after Vue's patch.
+    // The first nextTick() waits for Vue to update the virtual DOM,
+    // the second ensures the actual DOM element is mounted and ready to receive focus.
+
+    await nextTick()
+    await nextTick()
+
+    // 2) Vuetify internal render
+    await new Promise(r => setTimeout(r, 0))
+
+    // 3) Vuetify input replacement
+    await new Promise(r => requestAnimationFrame(r))
+
+    const firstSection = props.schema.sections[0]
+    const firstField = firstSection?.fields[0]
+    if (!firstField) return
+
+    const input = document.getElementById(`field-${firstField.name}`) || document.querySelector(`#field-${firstField.name} input`)
+
+    if (!input) return
+    input.focus()
+  })
+
+  function onSubmitHandler(values) {
+    showGlobalErrors.value = false
+    emit('form-submit', values)
+  }
+
+  function focusField(name) {
+    const el = document.getElementById(`field-${name}`)
+    if (!el) return
+
+    // Scroll vers le champ
+    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
+
+    // Focus
+    el.focus()
+
+    // Highlight (ajout + suppression après 1s)
+    el.classList.add('highlight-field')
+    setTimeout(() => {
+      el.classList.remove('highlight-field')
+    }, 1000)
   }
 
   function onReset(resetForm) {
     resetForm({
       values: props.initialValues || {},
+      submitCount: 0,
     })
 
     // On reset aussi l'affichage local des dates
@@ -219,6 +313,11 @@
     }
 
     emit('reset')
+  }
+  function resetAlert() {
+    showGlobalErrors.value = true
+    alertKey.value++
+    
   }
 
   function getFieldColumnProps(columns) {
@@ -279,6 +378,26 @@
     })
   }
 
+  function getLabelName(name) {
+    for (const section of props.schema.sections) {
+      for (const field of section.fields) {
+        if (field.name === name) {
+          // 1) Label direct
+          if (field.label) return field.label
+
+          // 2) Label dans props
+          if (field.props?.label) return field.props.label
+
+          // 3) Fallback
+          return name
+        }
+      }
+    }
+
+    // Si le champ n'existe pas dans le schéma
+    return name
+  }
+
   /* ---------------- DATE HELPERS (SIMPLE) ---------------- */
 
   const menus = reactive({})
@@ -324,19 +443,4 @@
 
     menus[field.name] = false
   }
-
-  /* ---------------- INIT DATE DISPLAY ---------------- */
-
-  onMounted(() => {
-    for (const section of props.schema.sections) {
-      for (const field of section.fields) {
-        if (field.type === 'date') {
-          const initial = props.initialValues[field.name]
-          if (initial) {
-            displayDates[field.name] = fromISO(initial)
-          }
-        }
-      }
-    }
-  })
 </script>

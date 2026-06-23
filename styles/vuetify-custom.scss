@@ -1,34 +1,48 @@
-    // form field sizes
-    .field-small {
-        width: 150px;
-    }
+// form field sizes
+.field-small {
+  width: 150px;
+}
 
-    .field-medium {
-        width: 320px;
-    }
+.field-medium {
+  width: 320px;
+}
 
-    .field-large {
-        width: 480px;
-    }
+.field-large {
+  width: 480px;
+}
 
-    // force container to be left aligned, (default is centered)
-    .container-left {
-        margin-left: 0 !important;
-        margin-right: 0 !important;
-    }
+// force container to be left aligned, (default is centered)
+.container-left {
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+}
 
+.highlight-field {
+  animation: highlightFlash 1s ease-out;
+}
 
-    @media (max-width: 600px) {
-        .field-small {
-            width: 100%;
-        }
+@keyframes highlightFlash {
+  0% {
+    background-color: #ffebee;
+  } /* rouge très clair */
+  50% {
+    background-color: #ffcdd2;
+  }
+  100% {
+    background-color: transparent;
+  }
+}
 
-        .field-medium {
-            width: 100%;
-        }
+@media (max-width: 600px) {
+  .field-small {
+    width: 100%;
+  }
 
-        .field-large {
-            width: 100%;
-        }
+  .field-medium {
+    width: 100%;
+  }
 
-    }
+  .field-large {
+    width: 100%;
+  }
+}
