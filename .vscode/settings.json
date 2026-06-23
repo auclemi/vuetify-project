@@ -16,12 +16,12 @@
     "editor.defaultFormatter": "esbenp.prettier-vscode"
   },
   "[typescript]": {
-  "editor.defaultFormatter": "vscode.typescript-language-features"
-},
-
+    "editor.defaultFormatter": "vscode.typescript-language-features"
+  },
 
   // Pour éviter les conflits avec ESLint
   "editor.codeActionsOnSave": {
     "source.fixAll.eslint": "explicit"
   }
+  
 }

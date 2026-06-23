@@ -17,6 +17,7 @@ export default defineNuxtConfig({
   css: [
     'vuetify/styles',
     './styles/vuetify-custom.scss',
+    './styles/app.scss'
   ],
 
   build: {
@@ -42,12 +43,5 @@ export default defineNuxtConfig({
       { code: 'en', name: 'English', file: 'en.json' }
     ],
     defaultLocale: 'fr',
-    // missingWarn: (key: any) => {
-    //   return false
-    // },
-
-    // fallbackWarn: (key: any) => {
-    //   return false
-    // }
   }
 })
