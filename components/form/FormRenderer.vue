@@ -1,3 +1,49 @@
+<script setup lang="ts">
+import { Form, Field } from 'vee-validate'
+import { useFormRendererLogic } from './formRenderer.script'
+
+const props = defineProps({
+  schema: Object,
+  modelValue: Object,
+  initialValues: { type: Object, default: () => ({}) },
+})
+
+const emit = defineEmits(['update:modelValue', 'form-submit', 'reset', 'field-event'])
+
+// const logic = useFormRendererLogic(props, emit)
+// const { SyncValues } = logic
+const {
+  t,
+  SyncValues,
+  submitLabel,
+  resetLabel,
+  validationSchema,
+  showGlobalErrors,
+  alertKey,
+  lastUpdated,
+  menus,
+  pickers,
+  displayDates,
+  autoFormatDate,
+  fromISO,
+  toISO,
+  openMenu,
+  onPick,
+  onFieldInput,
+  onFieldBlur,
+  getFieldColumnProps,
+  getFieldSizeClass,
+  getLabelName,
+  onReset,
+  resetAlert,
+  onSubmitHandler,
+  focusField,
+} = useFormRendererLogic(props, emit)
+
+// Object.assign(globalThis, logic) // optionnel si tu veux éviter 50 destructurations
+</script>
+
+
 <template>
   <v-container>
     <Form
@@ -198,249 +244,3 @@
     </Form>
   </v-container>
 </template>
-
-<script setup>
-  import { Form, Field } from 'vee-validate'
-  import { computed, defineComponent, ref, reactive, watch, onMounted, nextTick } from 'vue'
-  import { buildYupSchema } from './formValidations'
-  import { useI18n } from 'vue-i18n'
-
-  const { t } = useI18n()
-  const alertKey = ref(0)
-  const props = defineProps({
-    schema: Object,
-    modelValue: Object,
-    initialValues: {
-      type: Object,
-      default: () => ({}),
-    },
-  })
-
-  
-  const emit = defineEmits(['update:modelValue', 'form-submit', 'reset', 'field-event'])
-
-  const lastUpdated = ref({ field: null, value: null })
-
-  const submitLabel = computed(() => {
-    if (!props.schema.sections.length) return null
-    return props.schema.submitLabel || t('form.submit')
-  })
-
-  const resetLabel = computed(() => {
-    if (!props.schema.sections.length) return null
-    return props.schema.resetLabel || t('form.reset')
-  })
-
-  const validationSchema = computed(() => buildYupSchema(props.schema, t))
-  const showGlobalErrors = ref(false)
-
-  onMounted(async () => {
-    /* ---------------- INIT DATE DISPLAY ---------------- */
-    for (const section of props.schema.sections) {
-      for (const field of section.fields) {
-        if (field.type === 'date') {
-          const initial = props.initialValues[field.name]
-          if (initial) {
-            displayDates[field.name] = fromISO(initial)
-          }
-        }
-      }
-    }
-    /*---------------- FOCUS FIRST FIELD -------------------*/
-    // We use nextTick() twice because Vue batches DOM updates in microtasks,
-    // and Vuetify also performs internal rendering after Vue's patch.
-    // The first nextTick() waits for Vue to update the virtual DOM,
-    // the second ensures the actual DOM element is mounted and ready to receive focus.
-
-    await nextTick()
-    await nextTick()
-
-    // 2) Vuetify internal render
-    await new Promise(r => setTimeout(r, 0))
-
-    // 3) Vuetify input replacement
-    await new Promise(r => requestAnimationFrame(r))
-
-    const firstSection = props.schema.sections[0]
-    const firstField = firstSection?.fields[0]
-    if (!firstField) return
-
-    const input = document.getElementById(`field-${firstField.name}`) || document.querySelector(`#field-${firstField.name} input`)
-
-    if (!input) return
-    input.focus()
-  })
-
-  function onSubmitHandler(values) {
-    showGlobalErrors.value = false
-    emit('form-submit', values)
-  }
-
-  function focusField(name) {
-    const el = document.getElementById(`field-${name}`)
-    if (!el) return
-
-    // Scroll vers le champ
-    el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-
-    // Focus
-    el.focus()
-
-    // Highlight (ajout + suppression après 1s)
-    el.classList.add('highlight-field')
-    setTimeout(() => {
-      el.classList.remove('highlight-field')
-    }, 1000)
-  }
-
-  function onReset(resetForm) {
-    resetForm({
-      values: props.initialValues || {},
-      submitCount: 0,
-    })
-
-    // On reset aussi l'affichage local des dates
-    for (const key in displayDates) {
-      displayDates[key] = ''
-    }
-
-    // Optionnel : reset des pickers et menus
-    for (const key in pickers) {
-      pickers[key] = null
-    }
-    for (const key in menus) {
-      menus[key] = false
-    }
-
-    emit('reset')
-  }
-  function resetAlert() {
-    showGlobalErrors.value = true
-    alertKey.value++
-    
-  }
-
-  function getFieldColumnProps(columns) {
-    if (!columns) return { cols: 12 }
-    const props = {}
-    if (columns.default) props.cols = columns.default
-    if (columns.sm) props.sm = columns.sm
-    if (columns.md) props.md = columns.md
-    if (columns.lg) props.lg = columns.lg
-    if (columns.xl) props.xl = columns.xl
-    return props
-  }
-
-  function getFieldSizeClass(size) {
-    return size ? `field-${size}` : ''
-  }
-
-  const SyncValues = defineComponent({
-    name: 'SyncValues',
-    props: {
-      values: { type: Object, required: true },
-      lastUpdated: { type: Object, required: true },
-    },
-    emits: ['update'],
-    setup(props, { emit }) {
-      const isClient = typeof window !== 'undefined'
-
-      watch(
-        () => props.values,
-        v => {
-          if (!isClient) return
-          emit('update', { ...v })
-        },
-        { deep: true, immediate: true }
-      )
-
-      return () => null
-    },
-  })
-
-  function onFieldInput(name, value, f) {
-    if (f.onChange) f.onChange(value)
-    else if (f.onInput) f.onInput(value)
-
-    emit('field-event', {
-      type: 'change',
-      name,
-      value,
-    })
-  }
-
-  function onFieldBlur(name, f) {
-    f.onBlur()
-    emit('field-event', {
-      type: 'blur',
-      name,
-      value: f.value,
-    })
-  }
-
-  function getLabelName(name) {
-    for (const section of props.schema.sections) {
-      for (const field of section.fields) {
-        if (field.name === name) {
-          // 1) Label direct
-          if (field.label) return field.label
-
-          // 2) Label dans props
-          if (field.props?.label) return field.props.label
-
-          // 3) Fallback
-          return name
-        }
-      }
-    }
-
-    // Si le champ n'existe pas dans le schéma
-    return name
-  }
-
-  /* ---------------- DATE HELPERS (SIMPLE) ---------------- */
-
-  const menus = reactive({})
-  const pickers = reactive({})
-  const displayDates = reactive({})
-
-  function openMenu(name) {
-    menus[name] = true
-  }
-
-  function autoFormatDate(value) {
-    if (!value) return ''
-    const digits = value.replace(/\D/g, '').slice(0, 8)
-    if (digits.length <= 2) return digits
-    if (digits.length <= 4) return `${digits.slice(0, 2)}/${digits.slice(2)}`
-    return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`
-  }
-
-  function fromISO(value) {
-    if (!value) return ''
-    const [y, m, d] = value.split('-')
-    return `${d}/${m}/${y}`
-  }
-
-  function toISO(displayValue) {
-    if (!displayValue) return null
-    const [d, m, y] = displayValue.split('/').map(Number)
-    if (!d || !m || !y) return null
-    return `${y}-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`
-  }
-
-  function onPick(field, f, date) {
-    pickers[field.name] = date
-
-    const d = date.getDate().toString().padStart(2, '0')
-    const m = (date.getMonth() + 1).toString().padStart(2, '0')
-    const y = date.getFullYear()
-
-    displayDates[field.name] = `${d}/${m}/${y}`
-
-    const iso = `${y}-${m}-${d}`
-    onFieldInput(field.name, iso, f)
-
-    menus[field.name] = false
-  }
-</script>
