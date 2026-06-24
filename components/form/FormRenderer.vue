@@ -1,49 +1,3 @@
-<script setup lang="ts">
-import { Form, Field } from 'vee-validate'
-import { useFormRendererLogic } from './formRenderer.script'
-
-const props = defineProps({
-  schema: Object,
-  modelValue: Object,
-  initialValues: { type: Object, default: () => ({}) },
-})
-
-const emit = defineEmits(['update:modelValue', 'form-submit', 'reset', 'field-event'])
-
-// const logic = useFormRendererLogic(props, emit)
-// const { SyncValues } = logic
-const {
-  t,
-  SyncValues,
-  submitLabel,
-  resetLabel,
-  validationSchema,
-  showGlobalErrors,
-  alertKey,
-  lastUpdated,
-  menus,
-  pickers,
-  displayDates,
-  autoFormatDate,
-  fromISO,
-  toISO,
-  openMenu,
-  onPick,
-  onFieldInput,
-  onFieldBlur,
-  getFieldColumnProps,
-  getFieldSizeClass,
-  getLabelName,
-  onReset,
-  resetAlert,
-  onSubmitHandler,
-  focusField,
-} = useFormRendererLogic(props, emit)
-
-// Object.assign(globalThis, logic) // optionnel si tu veux éviter 50 destructurations
-</script>
-
-
 <template>
   <v-container>
     <Form
@@ -244,3 +198,46 @@ const {
     </Form>
   </v-container>
 </template>
+
+
+<script setup lang="ts">
+import { Form, Field } from 'vee-validate'
+import { useFormRendererLogic } from './formRenderer.logic'
+
+const props = defineProps({
+  schema: Object,
+  modelValue: Object,
+  initialValues: { type: Object, default: () => ({}) },
+})
+
+const emit = defineEmits(['update:modelValue', 'form-submit', 'reset', 'field-event'])
+
+const {
+  t,
+  SyncValues,
+  submitLabel,
+  resetLabel,
+  validationSchema,
+  showGlobalErrors,
+  alertKey,
+  lastUpdated,
+  menus,
+  pickers,
+  displayDates,
+  autoFormatDate,
+  fromISO,
+  toISO,
+  openMenu,
+  onPick,
+  onFieldInput,
+  onFieldBlur,
+  getFieldColumnProps,
+  getFieldSizeClass,
+  getLabelName,
+  onReset,
+  resetAlert,
+  onSubmitHandler,
+  focusField,
+} = useFormRendererLogic(props, emit)
+
+</script>

@@ -1,5 +1,5 @@
 import * as yup from 'yup'
-import type { FormSchema } from '@/types/form-schema'
+import type { FormSchema } from '~/components/form/form-schema'
 
 type YupStringSchema = yup.StringSchema<string | null | undefined>
 /**

@@ -1,0 +1,111 @@
+# 📘 TypeScript Policy — FormRenderer Module  
+### _Strict at the boundaries, pragmatic inside_
+
+## 🎯 Purpose  
+Ensure the codebase remains **readable**, **maintainable**, and **robust**, without turning TypeScript into unnecessary overhead.  
+This policy favors **practical value** over dogmatic strictness.
+
+---
+
+## 1. 🎯 Core Principle  
+> **We enforce strict typing at the module boundaries, and pragmatic typing inside the module.**
+
+Meaning:
+
+- **Strict boundaries**: everything entering or leaving the module must be precisely typed.  
+- **Pragmatic interior**: internal logic may use `any`, `unknown`, or `Record<string, any>` when strict typing provides no real benefit.
+
+---
+
+## 2. 🔒 Strict typing (public contract)
+
+The following elements must be strictly typed:
+
+- **FormSchema**  
+- **props** of the component  
+- **emit** and all emitted events  
+- return values of `useFormRendererLogic`  
+- public function signatures:  
+  - `onSubmitHandler`  
+  - `onFieldInput`  
+  - `onReset`  
+  - `focusField`  
+- exported helpers  
+- stable, predictable structures
+
+🎯 **Goal:** reliability, autocomplete, implicit documentation.
+
+---
+
+## 3. 🧩 Pragmatic typing (internal logic)
+
+The following may be typed loosely:
+
+- callbacks provided by the schema  
+- values whose shape depends on the schema  
+- dynamic fields  
+- partially known objects  
+- internal helpers  
+- evolving structures  
+- data used only inside the logic module
+
+Allowed types:
+
+- `any`  
+- `unknown`  
+- `Record<string, any>`  
+- `Partial<T>`  
+- `as const` (when useful)
+
+🎯 **Goal:** avoid unnecessary complexity and keep the code readable.
+
+---
+
+## 4. 🧠 Decision rule: “Value vs Cost”
+
+Before typing something, ask:
+
+> **Does typing this provide more value than cost?**
+
+- If **yes** → strict typing  
+- If **no** → `any`  
+- If it makes the code **harder to read** → `any`  
+- If it requires **3 generics and 2 conditional types** → `any`  
+- If it **never leaves the module** → `any`  
+
+🎯 **Goal:** TypeScript should help, not hinder.
+
+---
+
+## 5. 🧱 Why this policy fits the FormRenderer
+
+The FormRenderer:
+
+- consumes a **declarative schema**  
+- handles **dynamic fields**  
+- receives **callbacks not known ahead of time**  
+- manipulates values whose shape **depends on the schema**  
+- must remain **simple to maintain**  
+- must not become a **generic‑heavy monster**
+
+👉 **Internal `any` usage is an architectural choice, not a failure.**
+
+---
+
+## 6. 🗣️ Official wording (for code reviews)
+
+> **We apply a hybrid typing strategy: strict at the boundaries, pragmatic inside.  
+> `any` is used only where strict typing would be counterproductive.  
+> The goal is to maximize readability, maintainability, and robustness — not to satisfy the compiler.**
+
+---
+
+## 7. 🧭 Summary
+
+- **Strict**: anything entering or leaving the module  
+- **Flexible**: anything internal  
+- **Goal**: readability + robustness + pragmatism  
+- **Rule**: no complex types “just to please TypeScript”  
+- **Philosophy**: TypeScript should empower, not constrain  
+
+---

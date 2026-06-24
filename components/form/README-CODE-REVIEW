@@ -1,0 +1,139 @@
+# 📘 TypeScript Code Review Charter  
+### _Clear, pragmatic, senior‑level guidelines_
+
+This document defines how we evaluate TypeScript code in this project.  
+It ensures consistency, readability, and long‑term maintainability without falling into unnecessary complexity.
+
+---
+
+## 1. 🎯 Core Philosophy  
+> **TypeScript must increase clarity, not friction.  
+> We enforce strict typing at module boundaries and pragmatic typing inside.**
+
+This charter applies that philosophy to code reviews.
+
+---
+
+## 2. 🔒 Boundary Typing Rules (MUST)
+
+These elements **must** be strictly typed:
+
+- **Public APIs** (functions, exports, helpers)
+- **Component props**  
+- **Emitted events**  
+- **Return values** of exported functions  
+- **Stable data structures**  
+- **Schema definitions** (e.g., FormSchema)
+
+Strict typing here ensures:
+
+- predictable behavior  
+- reliable autocomplete  
+- self‑documenting code  
+- safe refactoring  
+
+---
+
+## 3. 🧩 Internal Typing Rules (CAN)
+
+Internal logic may use:
+
+- `any`  
+- `unknown`  
+- `Record<string, any>`  
+- `Partial<T>`  
+- `as const`  
+
+This applies to:
+
+- dynamic field structures  
+- schema‑driven values  
+- callbacks provided by the schema  
+- temporary or evolving objects  
+- internal helpers  
+- logic that never leaves the module  
+
+🎯 **Goal:** keep the code readable and avoid over‑engineering.
+
+---
+
+## 4. 🧠 Decision Rule: “Value vs Cost”
+
+Before requesting stricter typing in a PR, reviewers must ask:
+
+> **Does stricter typing provide meaningful value?**
+
+If not, the reviewer should **not** request it.
+
+Examples where strict typing is NOT required:
+
+- typing would require complex generics  
+- typing would reduce readability  
+- typing would not improve safety  
+- typing would only satisfy the compiler, not the developer  
+
+---
+
+## 5. 🛑 Anti‑Patterns (SHOULD NOT)
+
+Reviewers should reject:
+
+- unnecessary generics  
+- conditional types that obscure intent  
+- types longer than the logic they protect  
+- “type gymnastics” that add no real value  
+- typing dynamic schema fields too strictly  
+- refactors that increase complexity for cosmetic reasons  
+
+---
+
+## 6. 🧱 Good Patterns (SHOULD)
+
+Reviewers should encourage:
+
+- clear, simple types  
+- strict typing where the module interacts with the outside world  
+- descriptive names for types and interfaces  
+- small, focused helpers  
+- readable logic over clever logic  
+- comments when intent is not obvious  
+
+---
+
+## 7. 🧪 Testing & Safety Expectations
+
+- Public functions should be testable and predictable  
+- Internal `any` usage should not leak outside the module  
+- Schema‑driven behavior should be validated through tests, not types  
+- Emit events must match their declared signatures  
+
+---
+
+## 8. 🗣️ Review Language (Recommended Phrases)
+
+To keep reviews constructive and aligned with our philosophy:
+
+- “This is internal logic — `any` is acceptable here.”  
+- “This type is part of the public API, so it should be strict.”  
+- “This generic adds complexity without clear benefit.”  
+- “Let’s prioritize readability over type cleverness.”  
+- “This structure is schema‑driven; strict typing may not be realistic.”  
+
+---
+
+## 9. 🧭 Summary
+
+- **Strict at the boundaries**  
+- **Pragmatic inside**  
+- **Avoid unnecessary complexity**  
+- **Favor readability and maintainability**  
+- **TypeScript is a tool, not a constraint**  
+
+---
+
+## 10. ✔️ Final Guideline
+
+> **If strict typing improves clarity, use it.  
+> If strict typing reduces clarity, don’t.**
+
+This is the guiding principle for all TypeScript reviews in this project.

@@ -3,7 +3,7 @@ import { ref, reactive, computed, watch, nextTick, onMounted, defineComponent } 
 import { buildYupSchema } from './formValidations'
 import { useI18n } from 'vue-i18n'
 
-export function useFormRendererLogic(props, emit) {
+export function useFormRendererLogic(props: any, emit: any) {
   const { t } = useI18n()
 
   /* ---------------- LABELS ---------------- */
@@ -23,13 +23,13 @@ export function useFormRendererLogic(props, emit) {
   const alertKey = ref(0)
 
   /* ---------------- DATE STATE ---------------- */
-  const menus = reactive({})
-  const pickers = reactive({})
-  const displayDates = reactive({})
-  const lastUpdated = ref({ field: null, value: null })
+  const menus: Record<string, boolean> = reactive({})
+  const pickers: Record<string, Date | null> = reactive({})
+  const displayDates: Record<string, string> = reactive({})
+  const lastUpdated = ref<{ field: string | null; value: any }>({ field: null, value: null })
 
   /* ---------------- DATE HELPERS ---------------- */
-  function autoFormatDate(value) {
+  function autoFormatDate(value: string): string {
     if (!value) return ''
     const digits = value.replace(/\D/g, '').slice(0, 8)
     if (digits.length <= 2) return digits
@@ -37,24 +37,24 @@ export function useFormRendererLogic(props, emit) {
     return `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`
   }
 
-  function fromISO(value) {
+  function fromISO(value: string): string {
     if (!value) return ''
     const [y, m, d] = value.split('-')
     return `${d}/${m}/${y}`
   }
 
-  function toISO(displayValue) {
+  function toISO(displayValue: string): string | null {
     if (!displayValue) return null
     const [d, m, y] = displayValue.split('/').map(Number)
     if (!d || !m || !y) return null
     return `${y}-${m.toString().padStart(2, '0')}-${d.toString().padStart(2, '0')}`
   }
 
-  function openMenu(name) {
+  function openMenu(name: string): void {
     menus[name] = true
   }
 
-  function onPick(field, f, date) {
+  function onPick(field: any, f: any, date: Date): void {
     pickers[field.name] = date
 
     const d = date.getDate().toString().padStart(2, '0')
@@ -70,22 +70,22 @@ export function useFormRendererLogic(props, emit) {
   }
 
   /* ---------------- FIELD EVENTS ---------------- */
-  function onFieldInput(name, value, f) {
+  function onFieldInput(name: string, value: any, f: any): void {
     if (f.onChange) f.onChange(value)
     else if (f.onInput) f.onInput(value)
 
     emit('field-event', { type: 'change', name, value })
   }
 
-  function onFieldBlur(name, f) {
+  function onFieldBlur(name: string, f: any): void {
     f.onBlur()
     emit('field-event', { type: 'blur', name, value: f.value })
   }
 
   /* ---------------- FIELD HELPERS ---------------- */
-  function getFieldColumnProps(columns) {
+  function getFieldColumnProps(columns: any): Record<string, any> {
     if (!columns) return { cols: 12 }
-    const props = {}
+    const props: Record<string, any> = {}
     if (columns.default) props.cols = columns.default
     if (columns.sm) props.sm = columns.sm
     if (columns.md) props.md = columns.md
@@ -94,17 +94,15 @@ export function useFormRendererLogic(props, emit) {
     return props
   }
 
-  function getFieldSizeClass(size) {
+  function getFieldSizeClass(size: string): string {
     return size ? `field-${size}` : ''
   }
 
-  function getLabelName(name) {
+  function getLabelName(name: string): string {
     for (const section of props.schema.sections) {
       for (const field of section.fields) {
         if (field.name === name) {
-          if (field.label) return field.label
-          if (field.props?.label) return field.props.label
-          return name
+          return field.label || field.props?.label || name
         }
       }
     }
@@ -112,7 +110,7 @@ export function useFormRendererLogic(props, emit) {
   }
 
   /* ---------------- RESET ---------------- */
-  function onReset(resetForm) {
+  function onReset(resetForm: any): void {
     resetForm({
       values: props.initialValues || {},
       submitCount: 0,
@@ -125,19 +123,19 @@ export function useFormRendererLogic(props, emit) {
     emit('reset')
   }
 
-  function resetAlert() {
+  function resetAlert(): void {
     showGlobalErrors.value = true
     alertKey.value++
   }
 
   /* ---------------- SUBMIT ---------------- */
-  function onSubmitHandler(values) {
+  function onSubmitHandler(values: any): void {
     showGlobalErrors.value = false
     emit('form-submit', values)
   }
 
   /* ---------------- FOCUS ---------------- */
-  function focusField(name) {
+  function focusField(name: string): void {
     const el = document.getElementById(`field-${name}`)
     if (!el) return
 
