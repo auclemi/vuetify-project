@@ -151,28 +151,25 @@
 
       <!-- Error panel (global) -->
       <v-alert
-       :key="alertKey"
-        v-if="submitCount > 0 && Object.keys(errors).length"
+        :key="alertKey"
+        v-if="showGlobalErrors && Object.keys(errors).length"
         type="error"
         variant="tonal"
         border="start"
         class="mb-4"
       >
-        <p class="mb-2">Le formulaire contient des erreurs :</p>
+        <p class="mb-2">{{$t('form.error.has-errors')}} :</p>
 
         <ul>
-          <li
-            v-for="[name, message] in Object.entries(errors)"
-            :key="name"
-          >
+          <li v-for="[name, message] in Object.entries(errors)">
             <a
-              role="button"
               tabindex="0"
               href="javascript:void(0)"
               class="text-error"
               @click="focusField(name)"
               @keydown.enter="focusField(name)"
-              :aria-label="getLabelName(name) + 'Click to edit'"
+              :aria-label="`${getLabelName(name)} ${t('common.clickToEdit')}`"
+
             >
               <!-- {{ getLabelName(name) }} : {{ message }} -->
               {{ getLabelName(name) }}
@@ -186,8 +183,8 @@
       <v-row class="align-center justify-center py-3">
         <v-btn
           type="submit"
+          @click="resetAlert"
           v-if="submitLabel"
-           @click="onClickSubmit"
         >
           {{ submitLabel }}
         </v-btn>
@@ -207,10 +204,9 @@
   import { computed, defineComponent, ref, reactive, watch, onMounted, nextTick } from 'vue'
   import { buildYupSchema } from './formValidations'
   import { useI18n } from 'vue-i18n'
-  // import { useForm } from 'vee-validate'
 
   const { t } = useI18n()
-
+  const alertKey = ref(0)
   const props = defineProps({
     schema: Object,
     modelValue: Object,
@@ -219,25 +215,9 @@
       default: () => ({}),
     },
   })
-  // const invalidFields = computed(() => {
-  //   if (submitCount.value === 0) return []
 
-  //   return Object.entries(errors.value).map(([name, message]) => ({
-  //     name,
-  //     message,
-  //   }))
-  // })
-
-  // const { handleSubmit, errors, isValid, submitCount } = useForm({
-  //   // validationSchema: tonSchemaIci
-  // })
-
-  const invalidFields = computed(() => {
-    return Object.keys(errors.value || {})
-  })
-
+  
   const emit = defineEmits(['update:modelValue', 'form-submit', 'reset', 'field-event'])
-
 
   const lastUpdated = ref({ field: null, value: null })
 
@@ -253,7 +233,6 @@
 
   const validationSchema = computed(() => buildYupSchema(props.schema, t))
   const showGlobalErrors = ref(false)
-  const alertKey = ref(0)
 
   onMounted(async () => {
     /* ---------------- INIT DATE DISPLAY ---------------- */
@@ -268,6 +247,11 @@
       }
     }
     /*---------------- FOCUS FIRST FIELD -------------------*/
+    // We use nextTick() twice because Vue batches DOM updates in microtasks,
+    // and Vuetify also performs internal rendering after Vue's patch.
+    // The first nextTick() waits for Vue to update the virtual DOM,
+    // the second ensures the actual DOM element is mounted and ready to receive focus.
+
     await nextTick()
     await nextTick()
 
@@ -330,9 +314,10 @@
 
     emit('reset')
   }
-  function onClickSubmit() {
-    showGlobalErrors.value = false
+  function resetAlert() {
+    showGlobalErrors.value = true
     alertKey.value++
+    
   }
 
   function getFieldColumnProps(columns) {

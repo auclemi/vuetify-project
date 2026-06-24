@@ -29,7 +29,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import FormRenderer from '@/components/form/FormRenderer.vue'
-import type { FormSchema } from '@/types/form-schema'
+import type { FormSchema } from '~/components/form/form-schema'
 
 const schema = ref<FormSchema>({
   title: 'Chargement…',

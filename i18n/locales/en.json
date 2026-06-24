@@ -15,5 +15,7 @@
   "form.error.max-chars": "Maximum {0} characters",
   "form.error.email-wrong": "Invalid email address",
   "form.error.url-wrong": "Invalid URL",
-  "form.error.date-wrong": "Invalid date"
+  "form.error.date-wrong": "Invalid date",
+  "form.error.has-errors": "The form has errors",
+  "form.error.clickToEdit": "Click to edit"
   }
