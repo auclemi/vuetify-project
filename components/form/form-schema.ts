@@ -40,6 +40,7 @@ import {
 
 
 export interface FieldSchema {
+  multiple: boolean
   name: string
   type: string
   label?: string

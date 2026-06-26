@@ -11,7 +11,7 @@
           :schema="schema"
           :initial-values="initialValues"
           v-model="formData"
-          @form-submit="onSubmit"
+          @submit="onSubmit"
           @reset="onReset"
           @field-event="onFieldEvent"
         />
@@ -41,9 +41,11 @@ const schemaReady = ref(false)   // ← clé de la stabilité
 const formData = ref<any>({})
 
 const initialValues = {
+  multipleField: ['aaaaa', 'bbbb'],
+  firstName: 'Michel',
   email: 'michel@example.com',
-  contactTime: 'afternoon',
-  contactMethod: 'email',
+  // contactTime: 'afternoon',
+  // contactMethod: 'email',
 }
 
 onMounted(async () => {
