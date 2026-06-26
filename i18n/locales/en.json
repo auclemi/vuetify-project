@@ -10,12 +10,14 @@
   "contact-form.message": "Message",
   "form.submit": "Submit",
   "form.reset": "Reset",
+  "form.removeField": "Remove field",
+  "form.addField": "Add field",
   "form.error.required": "This field is mandatory",
   "form.error.min-chars": "Minimum {0} characters",
   "form.error.max-chars": "Maximum {0} characters",
-  "form.error.email-wrong": "Invalid email address",
+  "form.error.emailInvalid": "Invalid email address",
   "form.error.url-wrong": "Invalid URL",
   "form.error.date-wrong": "Invalid date",
   "form.error.has-errors": "The form has errors",
   "form.error.clickToEdit": "Click to edit"
-  }
+}

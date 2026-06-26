@@ -129,9 +129,11 @@ export function useFormRendererLogic(props: any, emit: any) {
   }
 
   /* ---------------- SUBMIT ---------------- */
-  function onSubmitHandler(values: any): void {
+  function onSubmitHandler(values: any, schemaJson): void {
     showGlobalErrors.value = false
-    emit('form-submit', values)
+    // emit('form-submit', values)
+    const cleaned = normalizeOutput(values, schemaJson)
+    emit('submit', cleaned)
   }
 
   /* ---------------- FOCUS ---------------- */
@@ -196,6 +198,121 @@ export function useFormRendererLogic(props: any, emit: any) {
 
     if (input) input.focus()
   })
+  /* ---------------- SANITIZE PROPS ---------------- */
+  function sanitizeProps(props, type) {
+    if (!props) return {}
+
+    const p = { ...props }
+
+    // props interdites selon le composant
+    if (type !== 'select') {
+      delete p.items
+      delete p.itemTitle
+      delete p.itemValue
+    }
+
+    if (type !== 'radio') {
+      delete p.options
+    }
+
+    if (type !== 'file') {
+      delete p.accept
+    }
+
+    return p
+  }
+
+
+  function normalizeInitialValues(schema, initialValues) {
+    const values = {}
+
+    schema.sections.forEach(section => {
+      section.fields.forEach(field => {
+        if (field.multiple) {
+          values[field.name] = Array.isArray(initialValues) ? initialValues : ['']
+        } else {
+          values[field.name] = Array.isArray(initialValues) ? initialValues[0] ?? '' : initialValues ?? ''
+        }
+
+        // Si l'utilisateur a fourni une valeur initiale → on la garde
+        if (initialValues && initialValues[field.name] !== undefined) {
+          values[field.name] = initialValues[field.name]
+          return
+        }
+
+        // Sinon on initialise selon le type
+        if (field.type === 'file') {
+          // VFileInput attend un array (même en single)
+          values[field.name] = field.multiple ? [] : []
+        } else {
+          // Tous les autres champs → array avec une string vide
+          values[field.name] = ['']
+        }
+      })
+    })
+
+    return values
+  }
+
+  function handleFieldUpdate(field, f, index, value, onFieldInput) {
+    if (field.multiple) {
+      const arr = Array.isArray(f.value) ? [...f.value] : []
+      arr[index] = value
+      onFieldInput(field.name, arr, f)
+    } else {
+      onFieldInput(field.name, value, f)
+    }
+  }
+
+  function getRenderedItems(field, f) {
+    if (field.multiple) {
+      return Array.isArray(f.value) ? f.value : []
+    }
+
+    // single → on renvoie un tableau virtuel de 1 élément
+    return [f.value]
+  }
+
+  function normalizeOutput(values, schemaJson) {
+    const output = {}
+
+    schemaJson.sections.forEach(section => {
+      section.fields.forEach(field => {
+        const raw = values[field.name]
+
+        // MULTIPLE
+        if (field.multiple) {
+          if (!Array.isArray(raw)) {
+            output[field.name] = []
+            return
+          }
+
+          // remove empty values
+          const cleaned = raw.filter(v => v !== '' && v !== null && v !== undefined)
+
+          // only keep if not empty
+          if (cleaned.length > 0) {
+            output[field.name] = cleaned
+          }
+
+          return
+        }
+
+        // SINGLE
+        if (Array.isArray(raw)) {
+          // take first non-empty value
+          const first = raw.find(v => v !== '' && v !== null && v !== undefined)
+          if (first !== undefined) {
+            output[field.name] = first
+          }
+        } else if (raw !== '' && raw !== null && raw !== undefined) {
+          output[field.name] = raw
+        }
+      })
+    })
+
+    return output
+  }
 
   return {
     t,
@@ -228,5 +345,9 @@ export function useFormRendererLogic(props: any, emit: any) {
     focusField,
 
     SyncValues,
+    sanitizeProps,
+    normalizeInitialValues,
+    handleFieldUpdate,
+    getRenderedItems
   }
 }

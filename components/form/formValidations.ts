@@ -26,13 +26,13 @@ function applyRulesToYup(schema: YupStringSchema,
 
     if (rule.startsWith('min:')) {
       const value = Number(rule.split(':')[1])
-      schema = schema.min(value, t('form.error.min-chars', [ value]))
+      schema = schema.min(value, t('form.error.min-chars', [value]))
       continue
     }
 
     if (rule.startsWith('max:')) {
       const value = Number(rule.split(':')[1])
-      schema = schema.max(value, t('form.error.max-chars', [ value ]))
+      schema = schema.max(value, t('form.error.max-chars', [value]))
       continue
     }
 
@@ -59,14 +59,69 @@ export function buildYupSchema(schemaJson: FormSchema, t: any): YupStringSchema 
 
   schemaJson.sections.forEach(section => {
     section.fields.forEach(field => {
-      let fieldSchema: any = yup.string().nullable()
+      let fieldSchema: any
 
       // 1) TYPE DE BASE
       switch (field.type) {
+        case 'text':
+        case 'email':
+        case 'radio':
+        case 'select': {
+          // 1) Schéma de base
+          fieldSchema = yup
+            .string()
+            .nullable()
+            .transform((value, originalValue) => {
+              if (Array.isArray(originalValue)) {
+                if (originalValue.length === 0) return ''
+                const firstValue = originalValue[0]
+                return firstValue === undefined || firstValue === null ? '' : firstValue
+              }
+              return value
+            })
+
+          // 2) Récupération des règles (IMPORTANT : AVANT applyRulesToYup)
+          const rules =
+            Array.isArray(field.rules)
+              ? field.rules.filter((r): r is string => typeof r === 'string').join('|') || undefined
+              : field.rules
+
+          // 3) Application des règles (maintenant rules existe)
+          fieldSchema = applyRulesToYup(fieldSchema, rules, t)
+
+          break
+        }
+
+
+        case 'textarea': {
+          if (field.multiple) {
+            fieldSchema = yup.array().of(yup.string()).nullable()
+          } else {
+            fieldSchema = yup
+              .string()
+              .nullable()
+              .transform((value, originalValue) => {
+                if (Array.isArray(originalValue)) {
+                  if (originalValue.length === 0) return ''
+                  const firstValue = originalValue[0]
+                  return firstValue === undefined || firstValue === null ? '' : firstValue
+                }
+                return value
+              })
+          }
+          break
+        }
+
         case 'date':
           fieldSchema = yup.string().nullable()
           break
-
+        case 'file':
+          if (field.multiple) {
+            fieldSchema = yup.array().of(yup.mixed()).nullable()
+          } else {
+            fieldSchema = yup.mixed().nullable()
+          }
+          break
         default:
           fieldSchema = yup.string().nullable()
       }
@@ -98,6 +153,7 @@ export function buildYupSchema(schemaJson: FormSchema, t: any): YupStringSchema 
             return date.getFullYear() === y && date.getMonth() === m - 1 && date.getDate() === d
           })
       }
+
 
       // 4) AJOUT AU SHAPE
       shape[field.name] = fieldSchema
